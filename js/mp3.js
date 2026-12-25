@@ -1,0 +1,3 @@
+/* MP3 encoding, off the main thread. lame.js is LAME in JavaScript, LGPL 3.0 */
+importScripts('lame.js');
+onmessage = e => { const { L, R, sr, kbps } = e.data, enc = new lamejs.Mp3Encoder(2, sr, kbps), out = [], N = 1152 * 40, q = x => { const y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) y[i] = Math.max(-1, Math.min(1, x[i])) * 32767; return y; }; const l = q(L), r = q(R); for (let i = 0; i < l.length; i += N) { const b = enc.encodeBuffer(l.subarray(i, i + N), r.subarray(i, i + N)); if (b.length) out.push(new Uint8Array(b)); } const z = enc.flush(); if (z.length) out.push(new Uint8Array(z)); postMessage(new Blob(out, { type: 'audio/mpeg' })); };
